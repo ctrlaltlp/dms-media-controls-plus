@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 
 PluginSettings {
     id: root
@@ -51,7 +52,7 @@ PluginSettings {
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theme.spacingS
 
-            DankButton {
+            DButton {
                 text: "Niri Defaults"
                 iconName: "restart_alt"
                 onClicked: {
@@ -73,7 +74,7 @@ PluginSettings {
                 }
             }
 
-            DankButton {
+            DButton {
                 text: "Hypr Defaults"
                 iconName: "restart_alt"
                 onClicked: {

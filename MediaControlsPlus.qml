@@ -5,9 +5,9 @@ import Quickshell.Io
 import qs.Common
 import qs.Widgets
 import qs.Modules.Plugins
-import qs.Modules.DankBar.Widgets as BarWidgets
-import qs.Modules.DankDash as DashModules
+import qs.Modules.DBar.Widgets as BarWidgets
 import qs.Services
+import qs.DCommon.Widgets
 
 PluginComponent {
     id: root
@@ -385,7 +385,7 @@ PluginComponent {
         }
     }
 
-    DankPopout {
+    DPopout {
         id: mediaOnlyPopout
         layerNamespace: "dms:dash-media-only"
         popupWidth: 700
@@ -443,7 +443,7 @@ PluginComponent {
         }
 
         overlayContent: Component {
-            DashModules.MediaDropdownOverlay {
+            MediaDropdownOverlay {
                 dropdownType: mediaOnlyPopout.__dropdownType
                 anchorPos: mediaOnlyPopout.__dropdownAnchor
                 isRightEdge: mediaOnlyPopout.__dropdownRightEdge
@@ -639,7 +639,7 @@ PluginComponent {
                         visible: CavaService.cavaAvailable && SettingsData.audioVisualizerEnabled
                     }
 
-                    DankIcon {
+                    DIcon {
                         anchors.fill: parent
                         name: "music_note"
                         size: 20
@@ -658,7 +658,7 @@ PluginComponent {
                     visible: playerAvailable
                     opacity: activePlayer ? 1 : 0.3
 
-                    DankIcon {
+                    DIcon {
                         anchors.centerIn: parent
                         name: activePlayer && activePlayer.playbackState === 1 ? "pause" : "play_arrow"
                         size: 14
@@ -698,7 +698,7 @@ PluginComponent {
                             visible: CavaService.cavaAvailable && SettingsData.audioVisualizerEnabled
                         }
 
-                        DankIcon {
+                        DIcon {
                             anchors.fill: parent
                             name: "music_note"
                             size: 20
@@ -1017,7 +1017,7 @@ PluginComponent {
                         visible: playerAvailable
                         opacity: (activePlayer && activePlayer.canGoPrevious) ? 1 : 0.3
 
-                        DankIcon {
+                        DIcon {
                             anchors.centerIn: parent
                             name: "skip_previous"
                             size: 12
@@ -1044,7 +1044,7 @@ PluginComponent {
                         visible: playerAvailable
                         opacity: activePlayer ? 1 : 0.3
 
-                        DankIcon {
+                        DIcon {
                             anchors.centerIn: parent
                             name: activePlayer && activePlayer.playbackState === 1 ? "pause" : "play_arrow"
                             size: 14
@@ -1072,7 +1072,7 @@ PluginComponent {
                         visible: playerAvailable
                         opacity: (activePlayer && activePlayer.canGoNext) ? 1 : 0.3
 
-                        DankIcon {
+                        DIcon {
                             anchors.centerIn: parent
                             name: "skip_next"
                             size: 12

@@ -6,6 +6,7 @@ import Quickshell.Io
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets
 
 Item {
     id: root
@@ -40,7 +41,7 @@ Item {
         playersExpanded = false;
     }
 
-    DankTooltipV2 {
+    DTooltipV2 {
         id: sharedTooltip
     }
 
@@ -266,7 +267,7 @@ Item {
         spacing: Theme.spacingM
         visible: showNoPlayerNow
 
-        DankIcon {
+        DIcon {
             name: "music_note"
             size: Theme.iconSize * 3
             color: Qt.rgba(Theme.surfaceText.r, Theme.surfaceText.g, Theme.surfaceText.b, 0.5)
@@ -299,11 +300,12 @@ Item {
                 height: 200
                 clip: false
 
-                DankAlbumArt {
+                MediaArtwork {
                     width: Math.min(parent.width * 0.8, parent.height * 0.9)
                     height: width
                     anchors.centerIn: parent
-                    activePlayer: root.activePlayer
+                    cornerRadius: width / 2
+                    artUrl: root.activePlayer?.trackArtUrl ?? ""
                 }
             }
 
@@ -374,7 +376,7 @@ Item {
                             height: 20
                             anchors.horizontalCenter: parent.horizontalCenter
 
-                            DankSeekbar {
+                            DSeekbar {
                                 anchors.fill: parent
                                 activePlayer: root.activePlayer
                                 isSeeking: root.isSeeking
@@ -478,7 +480,7 @@ Item {
                                 anchors.centerIn: parent
                                 color: shuffleArea.containsMouse ? Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.12) : "transparent"
 
-                                DankIcon {
+                                DIcon {
                                     anchors.centerIn: parent
                                     name: "shuffle"
                                     size: 20
@@ -511,7 +513,7 @@ Item {
                                 anchors.centerIn: parent
                                 color: prevBtnArea.containsMouse ? Theme.withAlpha(Theme.surfaceContainerHigh, Theme.popupTransparency) : "transparent"
 
-                                DankIcon {
+                                DIcon {
                                     anchors.centerIn: parent
                                     name: "skip_previous"
                                     size: 24
@@ -550,7 +552,7 @@ Item {
                                 anchors.centerIn: parent
                                 color: Theme.primary
 
-                                DankIcon {
+                                DIcon {
                                     anchors.centerIn: parent
                                     name: activePlayer && activePlayer.playbackState === MprisPlaybackState.Playing ? "pause" : "play_arrow"
                                     size: 28
@@ -589,7 +591,7 @@ Item {
                                 anchors.centerIn: parent
                                 color: nextBtnArea.containsMouse ? Theme.withAlpha(Theme.surfaceContainerHigh, Theme.popupTransparency) : "transparent"
 
-                                DankIcon {
+                                DIcon {
                                     anchors.centerIn: parent
                                     name: "skip_next"
                                     size: 24
@@ -619,7 +621,7 @@ Item {
                                 anchors.centerIn: parent
                                 color: repeatArea.containsMouse ? Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.12) : "transparent"
 
-                                DankIcon {
+                                DIcon {
                                     anchors.centerIn: parent
                                     name: {
                                         if (!activePlayer)
@@ -679,7 +681,7 @@ Item {
         z: 100
         visible: (allPlayers?.length || 0) >= 1
 
-        DankIcon {
+        DIcon {
             anchors.centerIn: parent
             name: "assistant_device"
             size: 18
@@ -724,7 +726,7 @@ Item {
 
         property real previousVolume: 0.0
 
-        DankIcon {
+        DIcon {
             anchors.centerIn: parent
             name: getVolumeIcon()
             size: 18
@@ -798,7 +800,7 @@ Item {
         border.width: 1
         z: 100
 
-        DankIcon {
+        DIcon {
             anchors.centerIn: parent
             name: devicesExpanded ? "expand_less" : "speaker"
             size: 18

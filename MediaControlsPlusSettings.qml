@@ -58,6 +58,7 @@ PluginSettings {
                     // Apply in dependency-safe order so resulting state is deterministic.
                     fullOverlayToggle.value = false
                     volumeScrollToggle.value = false
+                    excludeWorkspaceAreaScrollToggle.value = true
                     widgetOnlyVolumeScrollToggle.value = true
                     middleClickMuteToggle.value = true
                     widgetMiddleClickNextSongToggle.value = false
@@ -80,6 +81,7 @@ PluginSettings {
                     // Apply in dependency-safe order so resulting state is deterministic.
                     fullOverlayToggle.value = true
                     volumeScrollToggle.value = true
+                    excludeWorkspaceAreaScrollToggle.value = true
                     widgetOnlyVolumeScrollToggle.value = false
                     middleClickMuteToggle.value = true
                     widgetMiddleClickNextSongToggle.value = false
@@ -133,6 +135,15 @@ PluginSettings {
                 value = false
             }
         }
+    }
+
+    ToggleSetting {
+        id: excludeWorkspaceAreaScrollToggle
+        settingKey: "excludeWorkspaceAreaScroll"
+        label: "Exclude Workspace Area From Scroll"
+        description: "Leave wheel input over the workspace switcher on the bar alone so it switches workspaces instead of changing volume. Requires Full Bar Overlay and Volume Scroll."
+        defaultValue: true
+        enabled: fullOverlayToggle.value && volumeScrollToggle.value
     }
 
     ToggleSetting {

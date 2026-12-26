@@ -12,6 +12,7 @@ with the actions you have enabled. E.g. enabling volume scroll routes mouse whee
 ## Features
 - Full Bar Overlay (optional): scroll to change volume anywhere on the bar, middle-click mutes
 - Volume Scroll (optional): use mouse wheel on the bar to change volume (requires Full Bar Overlay enabled)
+- Exclude Workspace Area From Scroll (optional): keep wheel input over the workspace switcher on the bar for switching workspaces instead of changing volume (enabled by default with Full Bar Overlay)
 - Scroll Step (configurable): volume change per wheel notch
 - Middle Click Mute (optional): middle-click the bar to mute audio (requires Full Bar Overlay enabled)
 - Show Media Controls (optional): disable to run as volume overlay only

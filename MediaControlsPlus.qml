@@ -36,6 +36,7 @@ PluginComponent {
 
     property bool fullOverlay: pluginData.fullOverlay !== false
     property bool volumeScrollEnabled: fullOverlay && pluginData.volumeScroll !== false
+    property bool excludeWorkspaceAreaScroll: boolSetting(pluginData.excludeWorkspaceAreaScroll, true)
     property bool widgetOnlyVolumeScrollEnabled: showMediaControls && pluginData.widgetOnlyVolumeScroll === true
     property bool widgetMiddleClickNextSongEnabled: showMediaControls && pluginData.widgetMiddleClickNextSong === true
     property bool hideWhenNoMusic: true
@@ -100,6 +101,42 @@ PluginComponent {
         if (!overlayEnabled || !volumeScrollEnabled || deltaY === 0)
             return false
         bump(deltaY)
+        return true
+    }
+
+    function workspaceWidgetItem() {
+        if (!parentScreen?.name)
+            return null
+        if (typeof BarWidgetService === "undefined" || !BarWidgetService?.resolveWidget)
+            return null
+        const entry = BarWidgetService.resolveWidget("workspaceSwitcher", {
+            screenName: parentScreen.name,
+            barId: barConfig?.id ?? "default",
+            kind: "bar"
+        })
+        const item = entry?.item
+        if (!item || !item.visible || item.width <= 0 || item.height <= 0)
+            return null
+        return item
+    }
+
+    function pointerOverWorkspaceWidget(sourceItem, x, y) {
+        if (!excludeWorkspaceAreaScroll || !sourceItem)
+            return false
+        const target = workspaceWidgetItem()
+        if (!target)
+            return false
+        const p = sourceItem.mapToItem(target, x, y)
+        return p.x >= 0 && p.y >= 0 && p.x < target.width && p.y < target.height
+    }
+
+    function handleWorkspaceAreaWheel(sourceItem, x, y, wheelEvent) {
+        if (!pointerOverWorkspaceWidget(sourceItem, x, y))
+            return false
+        wheelEvent.accepted = false
+        const target = workspaceWidgetItem()
+        if (target && typeof target.wheel === "function")
+            target.wheel(wheelEvent)
         return true
     }
 
@@ -1111,11 +1148,15 @@ PluginComponent {
                     root.toggleMute();
                     mouse.accepted = true;
                 }
+                onWheel: wheel => {
+                    wheel.accepted = false;
+                }
             }
 
             // Fallback full-bar capture for non-patched DMS core:
             // use an oversized local hit area without changing pill implicit size/layout.
             MouseArea {
+                id: fullBarWheelArea
                 enabled: root.overlayEnabled && !!root.parentScreen
                 visible: enabled
                 x: -(root.parentScreen ? root.parentScreen.width * 2 : 0)
@@ -1134,6 +1175,8 @@ PluginComponent {
                 }
 
                 onWheel: wheel => {
+                    if (root.handleWorkspaceAreaWheel(fullBarWheelArea, wheel.x, wheel.y, wheel))
+                        return
                     if (!root.volumeScrollEnabled) {
                         wheel.accepted = false
                         return
@@ -1180,8 +1223,11 @@ PluginComponent {
             }
 
             WheelHandler {
+                id: overlayWheelHandler
                 acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                 onWheel: event => {
+                    if (root.handleWorkspaceAreaWheel(overlay, event.x, event.y, event))
+                        return
                     if (!root.volumeScrollEnabled) {
                         event.accepted = false
                         return
@@ -1216,11 +1262,15 @@ PluginComponent {
                     root.toggleMute();
                     mouse.accepted = true;
                 }
+                onWheel: wheel => {
+                    wheel.accepted = false;
+                }
             }
 
             // Fallback full-bar capture for non-patched DMS core:
             // use an oversized local hit area without changing pill implicit size/layout.
             MouseArea {
+                id: fullBarWheelArea
                 enabled: root.overlayEnabled && !!root.parentScreen
                 visible: enabled
                 x: (parent.width - root.barThickness) / 2
@@ -1239,6 +1289,8 @@ PluginComponent {
                 }
 
                 onWheel: wheel => {
+                    if (root.handleWorkspaceAreaWheel(fullBarWheelArea, wheel.x, wheel.y, wheel))
+                        return
                     if (!root.volumeScrollEnabled) {
                         wheel.accepted = false
                         return
@@ -1285,8 +1337,11 @@ PluginComponent {
             }
 
             WheelHandler {
+                id: overlayWheelHandler
                 acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                 onWheel: event => {
+                    if (root.handleWorkspaceAreaWheel(overlay, event.x, event.y, event))
+                        return
                     if (!root.volumeScrollEnabled) {
                         event.accepted = false
                         return

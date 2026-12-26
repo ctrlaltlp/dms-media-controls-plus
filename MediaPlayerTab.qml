@@ -14,6 +14,7 @@ Item {
     LayoutMirroring.childrenInherit: true
 
     property MprisPlayer activePlayer: MprisController.activePlayer
+    readonly property real stableLength: MprisController.activePlayerStableLength
     property var allPlayers: MprisController.availablePlayers
     property var targetScreen: null
     property real popoutX: 0
@@ -377,6 +378,8 @@ Item {
                             DankSeekbar {
                                 anchors.fill: parent
                                 activePlayer: root.activePlayer
+                                stableLength: root.stableLength
+                                enabled: root.stableLength > 0
                                 isSeeking: root.isSeeking
                                 onIsSeekingChanged: root.isSeeking = isSeeking
                             }

@@ -5,8 +5,7 @@ import Quickshell.Io
 import qs.Common
 import qs.Widgets
 import qs.Modules.Plugins
-import qs.Modules.DankBar.Widgets as BarWidgets
-import qs.Modules.DankDash as DashModules
+import qs.Modules.DBar.Widgets as BarWidgets
 import qs.Services
 
 PluginComponent {
@@ -443,7 +442,7 @@ PluginComponent {
         }
 
         overlayContent: Component {
-            DashModules.MediaDropdownOverlay {
+            MediaDropdownOverlay {
                 dropdownType: mediaOnlyPopout.__dropdownType
                 anchorPos: mediaOnlyPopout.__dropdownAnchor
                 isRightEdge: mediaOnlyPopout.__dropdownRightEdge
@@ -517,7 +516,7 @@ PluginComponent {
             readonly property real dpr: root.parentScreen ? CompositorService.getScreenScale(root.parentScreen) : 1
             readonly property real horizontalPadding: (root.barConfig?.noBackground ?? false) ? 0 : Theme.snap(Math.max(Theme.spacingXS, Theme.spacingS * (root.widgetThickness / 30)), dpr)
             readonly property int textWidth: {
-                const size = SettingsData.mediaSize;
+                const size = Number(SettingsData.mediaSize ?? pluginData.mediaSize ?? 1);
                 switch (size) {
                 case 0:
                     return 0;
@@ -826,7 +825,7 @@ PluginComponent {
                         anchors.verticalCenter: parent.verticalCenter
                         width: textWidth
                         height: root.widgetThickness
-                        visible: SettingsData.mediaSize > 0
+                        visible: Number(SettingsData.mediaSize ?? pluginData.mediaSize ?? 1) > 0
                         clip: true
                         color: "transparent"
 

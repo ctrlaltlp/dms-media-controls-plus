@@ -32,14 +32,14 @@ with the actions you have enabled. E.g. enabling volume scroll routes mouse whee
 ## Manual Installation
 
 ```bash
-git clone https://github.com/lpv11/dms-media-controls-plus.git ~/.config/DankMaterialShell/plugins/mediaControlsPlus
+git clone https://github.com/ctrlaltlp/dms-media-controls-plus.git ~/.config/DankMaterialShell/plugins/mediaControlsPlus
 ```
 In Settings -> Plugins click Scan, then enable the plugin and add the widget from Settings -> Widgets.
 Restart dms with `dms restart` or from DMS power menu if it doesn't load.
 
 ## Settings screenshot
 
-![Alt text](https://github.com/lpv11/dms-media-controls-plus/blob/main/screenshot.png?raw=true&v=20260301 "")
+![Alt text](https://github.com/ctrlaltlp/dms-media-controls-plus/blob/main/screenshot.png?raw=true&v=20260301 "")
 
 ## License
 MIT

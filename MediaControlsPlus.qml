@@ -335,23 +335,105 @@ PluginComponent {
         playerctl(["play-pause"])
     }
 
+    property var _openPlayerRequest: null
+
+    Process {
+        id: openPlayerClientsFetcher
+        running: false
+        command: ["hyprctl", "clients", "-j"]
+
+        stdout: StdioCollector {
+            onStreamFinished: root._finishOpenCurrentPlayer(text)
+        }
+    }
+
     function openCurrentPlayer() {
         const player = activePlayer()
         if (!player)
             return
 
-        if (player.canRaise !== false && typeof player.raise === "function") {
-            player.raise()
-            return
-        }
-
         const desktopEntry = (player.desktopEntry || "").toString().trim().replace(/\.desktop$/i, "")
-        if (desktopEntry) {
-            Quickshell.execDetached(["gtk-launch", desktopEntry])
+        const identity = (player.identity || "").toString().trim()
+        _openPlayerRequest = {
+            desktopEntry: desktopEntry,
+            identity: identity,
+            canRaise: player.canRaise !== false,
+            player: player
+        }
+        if (!openPlayerClientsFetcher.running)
+            openPlayerClientsFetcher.running = true
+    }
+
+    function _playerClientCandidates(desktopEntry, identity) {
+        const candidates = []
+        function add(value) {
+            const v = (value || "").toString().trim().toLowerCase()
+            if (v.length < 2 || candidates.includes(v))
+                return
+            candidates.push(v)
+        }
+        add(desktopEntry)
+        add(identity)
+        add(identity.replace(/\s+/g, ""))
+        const parts = (identity + " " + desktopEntry).toLowerCase().split(/[^a-z0-9]+/)
+        for (let i = 0; i < parts.length; i++) {
+            if (parts[i].length >= 3 && !["media", "player", "desktop", "mozilla"].includes(parts[i]))
+                add(parts[i])
+        }
+        return candidates
+    }
+
+    function _findPlayerClient(clients, request) {
+        if (!Array.isArray(clients))
+            return null
+        const candidates = _playerClientCandidates(request.desktopEntry, request.identity)
+        for (let i = 0; i < clients.length; i++) {
+            const client = clients[i]
+            const cls = (client.class || "").toString().toLowerCase()
+            const initialClass = (client.initialClass || "").toString().toLowerCase()
+            for (let j = 0; j < candidates.length; j++) {
+                const candidate = candidates[j]
+                if (cls === candidate || initialClass === candidate || cls.includes(candidate) || initialClass.includes(candidate))
+                    return client
+            }
+        }
+        return null
+    }
+
+    function _finishOpenCurrentPlayer(clientsJson) {
+        const request = _openPlayerRequest
+        _openPlayerRequest = null
+        if (!request)
+            return
+
+        let clients = []
+        try {
+            clients = JSON.parse(clientsJson || "[]")
+        } catch (e) {
+            clients = []
+        }
+
+        const client = _findPlayerClient(clients, request)
+        if (client) {
+            if (client.workspace?.name === "special:minimized") {
+                Quickshell.execDetached(["/home/lpv/.local/bin/hyprminimizer", "restore-address", client.address])
+            } else {
+                Quickshell.execDetached(["hyprctl", "dispatch", "focuswindow", "address:" + client.address])
+            }
             return
         }
 
-        const identity = (player.identity || "").toString().trim().toLowerCase()
+        if (request.canRaise && request.player && typeof request.player.raise === "function") {
+            request.player.raise()
+            return
+        }
+
+        if (request.desktopEntry) {
+            Quickshell.execDetached(["gtk-launch", request.desktopEntry])
+            return
+        }
+
+        const identity = request.identity.toLowerCase()
         if (identity)
             Quickshell.execDetached(["gtk-launch", identity.replace(/\s+/g, "-")])
     }

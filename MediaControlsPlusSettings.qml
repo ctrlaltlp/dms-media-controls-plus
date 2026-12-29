@@ -249,9 +249,13 @@ PluginSettings {
         id: widgetClickOpensPlayerToggle
         settingKey: "widgetClickOpensPlayer"
         label: "Click Widget Opens Player"
-        description: "When enabled, left-clicking the widget area outside the playback controls opens the current media player. Can be used together with Title Area Seekbar."
+        description: "When enabled, left-clicking the widget area outside the playback controls opens the current media player. Mutually exclusive with Title Area Seekbar."
         defaultValue: false
         enabled: showMediaControlsToggle.value
+        onValueChanged: {
+            if (value && textSeekbarToggle.value)
+                textSeekbarToggle.value = false
+        }
     }
 
     ToggleSetting {
@@ -270,6 +274,10 @@ PluginSettings {
         description: "Enable a seekbar on the track title area - can drag or click to seek on song title area."
         defaultValue: false
         enabled: showMediaControlsToggle.value
+        onValueChanged: {
+            if (value && widgetClickOpensPlayerToggle.value)
+                widgetClickOpensPlayerToggle.value = false
+        }
     }
 
     ToggleSetting {

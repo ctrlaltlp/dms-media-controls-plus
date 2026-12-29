@@ -63,6 +63,7 @@ PluginSettings {
                     middleClickMuteToggle.value = true
                     widgetMiddleClickNextSongToggle.value = false
                     showMediaControlsToggle.value = true
+                    excludeRedditToggle.value = true
                     textSeekbarToggle.value = false
                     seekbarVisualFeedbackToggle.value = true
                     widgetAreaScrollSeekToggle.value = false
@@ -87,6 +88,7 @@ PluginSettings {
                     middleClickMuteToggle.value = true
                     widgetMiddleClickNextSongToggle.value = false
                     showMediaControlsToggle.value = true
+                    excludeRedditToggle.value = true
                     textSeekbarToggle.value = false
                     seekbarVisualFeedbackToggle.value = true
                     widgetAreaScrollSeekToggle.value = false
@@ -166,6 +168,15 @@ PluginSettings {
                     middleClickMuteToggle.value = false
             }
         }
+    }
+
+    ToggleSetting {
+        id: excludeRedditToggle
+        settingKey: "excludeReddit"
+        label: "Exclude Reddit"
+        description: "Ignore MPRIS players whose title or URL is from Reddit (for example Firefox playing Reddit media)."
+        defaultValue: true
+        enabled: showMediaControlsToggle.value
     }
 
     ToggleSetting {

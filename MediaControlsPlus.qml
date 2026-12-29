@@ -42,6 +42,7 @@ PluginComponent {
     property bool hideWhenNoMusic: true
     property bool showOsdAtLimits: pluginData.showOsdAtLimits !== false
     property bool showMediaControls: boolSetting(pluginData.showMediaControls, true)
+    property bool excludeReddit: showMediaControls && boolSetting(pluginData.excludeReddit, true)
     property bool middleClickMuteEnabled: (overlayEnabled || widgetOnlyVolumeScrollEnabled) && pluginData.middleClickMute !== false
     property bool scrollVolumeSoundFeedbackEnabled: pluginData.scrollVolumeSoundFeedback === true
     property bool textSeekbarEnabled: showMediaControls && pluginData.textSeekbarEnabled === true
@@ -295,8 +296,25 @@ PluginComponent {
         Quickshell.execDetached(["/usr/bin/playerctl"].concat(args))
     }
 
-    function activePlayer() {
+    function isRedditPlayer(player) {
+        if (!excludeReddit || !player)
+            return false
+        const metadata = player.metadata || ({})
+        const url = (metadata["xesam:url"] || player.trackUrl || player.url || "").toString().toLowerCase()
+        const title = (player.trackTitle || metadata["xesam:title"] || "").toString().toLowerCase()
+        const artist = (player.trackArtist || metadata["xesam:artist"] || "").toString().toLowerCase()
+        const album = (player.trackAlbum || metadata["xesam:album"] || "").toString().toLowerCase()
+        return url.includes("reddit.com") || url.includes("redd.it")
+            || title.includes("reddit") || artist.includes("reddit") || album.includes("reddit")
+    }
+
+    function availablePlayers() {
         const players = MprisController.availablePlayers || []
+        return excludeReddit ? players.filter(p => !isRedditPlayer(p)) : players
+    }
+
+    function activePlayer() {
+        const players = availablePlayers()
         const active = MprisController.activePlayer
         const stickyValid = stickyPlayer && players.indexOf(stickyPlayer) !== -1
         const stickyPlaying = stickyValid && (stickyPlayer.playbackState === MprisPlaybackState.Playing || stickyPlayer.playbackState === 1)
@@ -304,7 +322,7 @@ PluginComponent {
         if (stickyPlaying)
             return stickyPlayer
 
-        if (active && (active.playbackState === MprisPlaybackState.Playing || active.playbackState === 1)) {
+        if (active && players.indexOf(active) !== -1 && (active.playbackState === MprisPlaybackState.Playing || active.playbackState === 1)) {
             stickyPlayer = active
             return active
         }
@@ -626,6 +644,8 @@ PluginComponent {
         }
         content: Component {
             MediaPlayerTab {
+                activePlayer: root.activePlayer()
+                allPlayers: root.availablePlayers()
                 targetScreen: mediaOnlyPopout.screen
                 popoutX: mediaOnlyPopout.alignedX
                 popoutY: mediaOnlyPopout.alignedY

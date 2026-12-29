@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 import qs.Modules.Plugins
 
 PluginSettings {
@@ -170,16 +171,6 @@ PluginSettings {
         }
     }
 
-    StringSetting {
-        id: excludedSitesSetting
-        settingKey: "excludedSites"
-        label: "Excluded Sites"
-        description: "Comma-separated sites or keywords to ignore from MPRIS metadata (title, URL, artist, album, or player identity). Default: reddit, redd.it"
-        placeholder: "reddit, redd.it, youtube, twitch.tv"
-        defaultValue: "reddit, redd.it"
-        enabled: showMediaControlsToggle.value
-    }
-
     ToggleSetting {
         id: widgetOnlyVolumeScrollToggle
         settingKey: "widgetOnlyVolumeScroll"
@@ -332,5 +323,78 @@ PluginSettings {
         label: "Show Volume OSD At Limits"
         description: "Show volume OSD when scrolling down at 0% or scrolling up at max volume."
         defaultValue: true
+    }
+
+    Column {
+        id: excludedSitesSetting
+        width: parent.width
+        spacing: Theme.spacingS
+        enabled: showMediaControlsToggle.value
+
+        property string settingKey: "excludedSites"
+        property string label: "Excluded Sites"
+        property string description: "Comma-separated sites or keywords to ignore from MPRIS metadata (title, URL, artist, album, or player identity). Default: reddit, redd.it"
+        property string placeholder: "reddit, redd.it, youtube, twitch.tv"
+        property string defaultValue: "reddit, redd.it"
+        property string value: defaultValue
+        property bool isInitialized: false
+        property bool _loading: false
+
+        function loadValue() {
+            if (!root.pluginService)
+                return;
+            const loaded = String(root.loadValue(settingKey, defaultValue));
+            if (textField.activeFocus && isInitialized)
+                return;
+            _loading = true;
+            value = loaded;
+            textField.text = loaded;
+            _loading = false;
+            isInitialized = true;
+        }
+
+        Component.onCompleted: Qt.callLater(loadValue)
+
+        function commit() {
+            if (!isInitialized)
+                return;
+            if (textField.text === value)
+                return;
+            value = textField.text;
+        }
+
+        onValueChanged: {
+            if (textField && textField.text !== value)
+                textField.text = value;
+            if (!_loading && isInitialized)
+                root.saveValue(settingKey, value);
+        }
+
+        StyledText {
+            text: excludedSitesSetting.label
+            font.pixelSize: Theme.fontSizeLarge
+            font.weight: Theme.fontWeightMedium
+            color: Theme.surfaceText
+        }
+
+        StyledText {
+            text: excludedSitesSetting.description
+            font.pixelSize: Theme.fontSizeSmall
+            color: Theme.surfaceVariantText
+            width: parent.width
+            wrapMode: Text.WordWrap
+        }
+
+        DTextField {
+            id: textField
+            width: parent.width
+            font.pixelSize: Theme.fontSizeLarge
+            placeholderText: excludedSitesSetting.placeholder
+            onEditingFinished: excludedSitesSetting.commit()
+            onActiveFocusChanged: {
+                if (!activeFocus)
+                    excludedSitesSetting.commit();
+            }
+        }
     }
 }

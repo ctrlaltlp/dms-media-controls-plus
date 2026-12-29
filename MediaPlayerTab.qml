@@ -30,6 +30,7 @@ Item {
     signal showPlayersDropdown(point pos, var screen, bool rightEdge, var player, var players)
     signal hideDropdowns
     signal volumeButtonExited
+    signal openPlayerRequested
 
     property bool volumeExpanded: false
     property bool devicesExpanded: false
@@ -305,6 +306,14 @@ Item {
                     height: width
                     anchors.centerIn: parent
                     activePlayer: root.activePlayer
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.LeftButton
+                    cursorShape: Qt.PointingHandCursor
+                    enabled: root.activePlayer !== null
+                    onClicked: root.openPlayerRequested()
                 }
             }
 

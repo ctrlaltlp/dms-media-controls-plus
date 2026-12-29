@@ -692,6 +692,10 @@ PluginComponent {
                 }
                 onHideDropdowns: mediaOnlyPopout.__hideDropdowns()
                 onVolumeButtonExited: mediaOnlyPopout.__startCloseTimer()
+                onOpenPlayerRequested: {
+                    root.openCurrentPlayer()
+                    mediaOnlyPopout.close()
+                }
             }
         }
     }
@@ -837,6 +841,13 @@ PluginComponent {
                         visible: !CavaService.cavaAvailable || !SettingsData.audioVisualizerEnabled
                     }
 
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.LeftButton
+                        cursorShape: Qt.PointingHandCursor
+                        enabled: playerAvailable
+                        onClicked: root.openCurrentPlayer()
+                    }
                 }
 
                 Rectangle {
@@ -896,6 +907,13 @@ PluginComponent {
                             visible: !CavaService.cavaAvailable || !SettingsData.audioVisualizerEnabled
                         }
 
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.LeftButton
+                            cursorShape: Qt.PointingHandCursor
+                            enabled: playerAvailable
+                            onClicked: root.openCurrentPlayer()
+                        }
                     }
 
                     Rectangle {

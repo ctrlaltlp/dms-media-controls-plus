@@ -52,7 +52,7 @@ PluginComponent {
         return Number.isFinite(n) && n > 0 ? Math.floor(n) : 10
     }
     property bool rightClickOpensMediaTab: showMediaControls && pluginData.rightClickOpensMediaTab !== false
-    property bool widgetClickOpensPlayer: showMediaControls && boolSetting(pluginData.widgetClickOpensPlayer, false)
+    property bool widgetClickOpensPlayer: showMediaControls && boolSetting(pluginData.widgetClickOpensPlayer, true)
     property bool overlayEnabled: fullOverlay
     pillClickAction: showMediaControls ? (() => {
         if (widgetClickOpensPlayer) {

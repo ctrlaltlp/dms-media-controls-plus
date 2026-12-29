@@ -68,7 +68,7 @@ PluginSettings {
                     widgetAreaScrollSeekToggle.value = false
                     widgetScrollSeekStepSetting.value = widgetScrollSeekStepSetting.defaultValue
                     rightClickMediaTabToggle.value = true
-                    widgetClickOpensPlayerToggle.value = false
+                    widgetClickOpensPlayerToggle.value = true
                     volumeScrollStepSetting.value = volumeScrollStepSetting.defaultValue
                     scrollVolumeSoundFeedbackToggle.value = false
                     showOsdAtLimitsToggle.value = true
@@ -92,7 +92,7 @@ PluginSettings {
                     widgetAreaScrollSeekToggle.value = false
                     widgetScrollSeekStepSetting.value = widgetScrollSeekStepSetting.defaultValue
                     rightClickMediaTabToggle.value = true
-                    widgetClickOpensPlayerToggle.value = false
+                    widgetClickOpensPlayerToggle.value = true
                     volumeScrollStepSetting.value = volumeScrollStepSetting.defaultValue
                     scrollVolumeSoundFeedbackToggle.value = false
                     showOsdAtLimitsToggle.value = true
@@ -249,8 +249,8 @@ PluginSettings {
         id: widgetClickOpensPlayerToggle
         settingKey: "widgetClickOpensPlayer"
         label: "Click Widget Opens Player"
-        description: "When enabled, left-clicking the widget area outside the playback controls opens the current media player. Mutually exclusive with Title Area Seekbar."
-        defaultValue: false
+        description: "When enabled, left-clicking the widget area outside the playback controls opens the current media player. Mutually exclusive with Widget Seekbar."
+        defaultValue: true
         enabled: showMediaControlsToggle.value
         onValueChanged: {
             if (value && textSeekbarToggle.value)
@@ -270,8 +270,8 @@ PluginSettings {
     ToggleSetting {
         id: textSeekbarToggle
         settingKey: "textSeekbarEnabled"
-        label: "Title Area Seekbar"
-        description: "Enable a seekbar on the track title area - can drag or click to seek on song title area."
+        label: "Widget Seekbar"
+        description: "Enable a seekbar on the widget title area - can drag or click to seek on song title area."
         defaultValue: false
         enabled: showMediaControlsToggle.value
         onValueChanged: {

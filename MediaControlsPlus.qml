@@ -28,6 +28,7 @@ PluginComponent {
     property var parentScreen: null
     property bool isVertical: false
     property var stickyPlayer: null
+    property bool stickyLocked: false
 
     property int step: {
         const n = Number(pluginData.step)
@@ -324,6 +325,14 @@ PluginComponent {
 
     function activePlayer() {
         const players = availablePlayers()
+        if (stickyPlayer && players.indexOf(stickyPlayer) === -1) {
+            stickyPlayer = null
+            stickyLocked = false
+        }
+
+        if (stickyLocked && stickyPlayer)
+            return stickyPlayer
+
         const active = MprisController.activePlayer
         const stickyValid = stickyPlayer && players.indexOf(stickyPlayer) !== -1
         const stickyPlaying = stickyValid && (stickyPlayer.playbackState === MprisPlaybackState.Playing || stickyPlayer.playbackState === 1)
@@ -350,6 +359,17 @@ PluginComponent {
 
         stickyPlayer = players.length > 0 ? players[0] : null
         return stickyPlayer
+    }
+
+    function selectPlayer(player) {
+        if (!player)
+            return
+        const currentPlayer = activePlayer()
+        if (currentPlayer && currentPlayer !== player && currentPlayer.canPause && (currentPlayer.playbackState === MprisPlaybackState.Playing || currentPlayer.playbackState === 1))
+            currentPlayer.pause()
+        stickyPlayer = player
+        stickyLocked = true
+        MprisController.setActivePlayer(player)
     }
 
     function togglePlayPause() {
@@ -635,10 +655,7 @@ PluginComponent {
                     }
                 }
                 onPlayerSelected: player => {
-                    const currentPlayer = MprisController.activePlayer
-                    if (currentPlayer && currentPlayer !== player && currentPlayer.canPause)
-                        currentPlayer.pause()
-                    MprisController.activePlayer = player
+                    root.selectPlayer(player)
                     mediaOnlyPopout.__hideDropdowns()
                 }
                 onDeviceSelected: () => {

@@ -71,7 +71,7 @@ PluginSettings {
                     widgetAreaScrollSeekToggle.value = false
                     widgetScrollSeekStepSetting.value = widgetScrollSeekStepSetting.defaultValue
                     rightClickMediaTabToggle.value = true
-                    widgetClickOpensPlayerToggle.value = true
+                    widgetClickOpensPlayerToggle.value = false
                     volumeScrollStepSetting.value = volumeScrollStepSetting.defaultValue
                     scrollVolumeSoundFeedbackToggle.value = false
                     showOsdAtLimitsToggle.value = true
@@ -97,7 +97,7 @@ PluginSettings {
                     widgetAreaScrollSeekToggle.value = false
                     widgetScrollSeekStepSetting.value = widgetScrollSeekStepSetting.defaultValue
                     rightClickMediaTabToggle.value = true
-                    widgetClickOpensPlayerToggle.value = true
+                    widgetClickOpensPlayerToggle.value = false
                     volumeScrollStepSetting.value = volumeScrollStepSetting.defaultValue
                     scrollVolumeSoundFeedbackToggle.value = false
                     showOsdAtLimitsToggle.value = true
@@ -255,7 +255,7 @@ PluginSettings {
         settingKey: "widgetClickOpensPlayer"
         label: "Click Widget Opens Player"
         description: "When enabled, left-clicking the widget area outside the playback controls opens the current media player. Mutually exclusive with Widget Seekbar."
-        defaultValue: true
+        defaultValue: false
         enabled: showMediaControlsToggle.value
         onValueChanged: {
             if (value && textSeekbarToggle.value)

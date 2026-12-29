@@ -20,9 +20,9 @@ with the actions you have enabled. E.g. enabling volume scroll routes mouse whee
 - Excluded Apps (comma-separated, default: `discord`): ignore MPRIS players by identity, desktop entry, or D-Bus name (e.g. set `discord, spotify`)
 - Full media controls widget with track info and playback controls
 - Right Click Opens Media Tab (optional): opens media-only popout content (without tabs).
-- Click Widget Opens Player (enabled by default): left-click on the widget area outside the playback controls opens/raises the current media player (mutually exclusive with Widget Seekbar).
+- Click Widget Opens Player (disabled by default): left-click on the widget area outside the playback controls opens/raises the current media player (mutually exclusive with Widget Seekbar).
 - Seekbar Visual Feedback (optional): shows seekbar progress under the title area
-- Defaults: Widget Seekbar is disabled and Click Widget Opens Player is enabled
+- Defaults: Widget Seekbar and Click Widget Opens Player are disabled
 - Widget Seekbar (optional): click or drag under title area to seek (mutually exclusive with Click Widget Opens Player)
 - Widget Scroll To Seek (optional): use mouse wheel on media controls to seek
 - Scroll To Seek Step (configurable): seconds per wheel notch for Widget Scroll To Seek

@@ -18,6 +18,7 @@ with the actions you have enabled. E.g. enabling volume scroll routes mouse whee
 - Show Media Controls (optional): disable to run as volume overlay only
 - Full media controls widget with track info and playback controls
 - Right Click Opens Media Tab (optional): opens media-only popout content (without tabs).
+- Click Widget Opens Player (optional): left-click on the widget area outside the playback controls opens/raises the current media player (works alongside Title Area Seekbar).
 - Seekbar Visual Feedback (optional): shows seekbar progress under the title area
 - Defaults: Title Area Seekbar and Seekbar Visual Feedback are disabled
 - Title Area Seekbar (optional): click or drag under title area to seek

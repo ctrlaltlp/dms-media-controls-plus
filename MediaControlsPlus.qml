@@ -52,8 +52,13 @@ PluginComponent {
         return Number.isFinite(n) && n > 0 ? Math.floor(n) : 10
     }
     property bool rightClickOpensMediaTab: showMediaControls && pluginData.rightClickOpensMediaTab !== false
+    property bool widgetClickOpensPlayer: showMediaControls && boolSetting(pluginData.widgetClickOpensPlayer, false)
     property bool overlayEnabled: fullOverlay
     pillClickAction: showMediaControls ? (() => {
+        if (widgetClickOpensPlayer) {
+            openCurrentPlayer();
+            return;
+        }
         togglePlayPause();
     }) : null
     pillRightClickAction: (x, y, width, section, screen) => {
@@ -328,6 +333,27 @@ PluginComponent {
             return
         }
         playerctl(["play-pause"])
+    }
+
+    function openCurrentPlayer() {
+        const player = activePlayer()
+        if (!player)
+            return
+
+        if (player.canRaise !== false && typeof player.raise === "function") {
+            player.raise()
+            return
+        }
+
+        const desktopEntry = (player.desktopEntry || "").toString().trim().replace(/\.desktop$/i, "")
+        if (desktopEntry) {
+            Quickshell.execDetached(["gtk-launch", desktopEntry])
+            return
+        }
+
+        const identity = (player.identity || "").toString().trim().toLowerCase()
+        if (identity)
+            Quickshell.execDetached(["gtk-launch", identity.replace(/\s+/g, "-")])
     }
 
     function previousTrack() {
@@ -1014,11 +1040,18 @@ PluginComponent {
                             }
 
                             onPressed: mouse => {
-                                if (mouse.button === Qt.LeftButton && root.textSeekbarEnabled && activePlayer && activePlayer.canSeek && activePlayer.length > 0) {
-                                    draggingSeek = true;
-                                    seekAt(mouse.x);
-                                    mouse.accepted = true;
-                                    return;
+                                if (mouse.button === Qt.LeftButton) {
+                                    if (root.textSeekbarEnabled && activePlayer && activePlayer.canSeek && activePlayer.length > 0) {
+                                        draggingSeek = true;
+                                        seekAt(mouse.x);
+                                        mouse.accepted = true;
+                                        return;
+                                    }
+                                    if (root.widgetClickOpensPlayer) {
+                                        root.openCurrentPlayer();
+                                        mouse.accepted = true;
+                                        return;
+                                    }
                                 }
                                 root.handleMediaAction(mouse.button, textContainer);
                                 mouse.accepted = true;

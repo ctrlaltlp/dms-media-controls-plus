@@ -21,7 +21,7 @@ with the actions you have enabled. E.g. enabling volume scroll routes mouse whee
 - Click Widget Opens Player (enabled by default): left-click on the widget area outside the playback controls opens/raises the current media player (mutually exclusive with Widget Seekbar).
 - Seekbar Visual Feedback (optional): shows seekbar progress under the title area
 - Defaults: Widget Seekbar is disabled and Click Widget Opens Player is enabled
-- Widget Seekbar (optional): click or drag under title area to seek
+- Widget Seekbar (optional): click or drag under title area to seek (mutually exclusive with Click Widget Opens Player)
 - Widget Scroll To Seek (optional): use mouse wheel on media controls to seek
 - Scroll To Seek Step (configurable): seconds per wheel notch for Widget Scroll To Seek
 - Edge input behavior: with Widget Scroll To Seek or Widget Seekbar enabled, mouse input at the very top or bottom of the widget area still follows default bar actions and ignores widget-specific seek settings. E.g. left click toggles play/pause & scroll wheel adjusts volume.

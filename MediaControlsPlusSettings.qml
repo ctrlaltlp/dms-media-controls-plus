@@ -271,7 +271,7 @@ PluginSettings {
         id: textSeekbarToggle
         settingKey: "textSeekbarEnabled"
         label: "Widget Seekbar"
-        description: "Enable a seekbar on the widget title area - can drag or click to seek on song title area."
+        description: "Enable a seekbar on the widget title area - can drag or click to seek on song title area. Mutually exclusive with Click Widget Opens Player."
         defaultValue: false
         enabled: showMediaControlsToggle.value
         onValueChanged: {

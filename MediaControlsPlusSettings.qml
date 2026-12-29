@@ -65,6 +65,7 @@ PluginSettings {
                     widgetMiddleClickNextSongToggle.value = false
                     showMediaControlsToggle.value = true
                     excludedSitesSetting.value = excludedSitesSetting.defaultValue
+                    excludedAppsSetting.value = excludedAppsSetting.defaultValue
                     textSeekbarToggle.value = false
                     seekbarVisualFeedbackToggle.value = true
                     widgetAreaScrollSeekToggle.value = false
@@ -90,6 +91,7 @@ PluginSettings {
                     widgetMiddleClickNextSongToggle.value = false
                     showMediaControlsToggle.value = true
                     excludedSitesSetting.value = excludedSitesSetting.defaultValue
+                    excludedAppsSetting.value = excludedAppsSetting.defaultValue
                     textSeekbarToggle.value = false
                     seekbarVisualFeedbackToggle.value = true
                     widgetAreaScrollSeekToggle.value = false
@@ -325,25 +327,25 @@ PluginSettings {
         defaultValue: true
     }
 
-    Column {
-        id: excludedSitesSetting
-        width: parent.width
-        spacing: Theme.spacingS
-        enabled: showMediaControlsToggle.value
-
-        property string settingKey: "excludedSites"
-        property string label: "Excluded Sites"
-        property string description: "Comma-separated sites or keywords to ignore from MPRIS metadata (title, URL, artist, album, or player identity). Default: reddit, redd.it"
-        property string placeholder: "reddit, redd.it, youtube, twitch.tv"
-        property string defaultValue: "reddit, redd.it"
+    component ExcludedSetting: Column {
+        id: settingRoot
+        property var settingsRoot: null
+        property string settingKey: ""
+        property string label: ""
+        property string description: ""
+        property string placeholder: ""
+        property string defaultValue: ""
         property string value: defaultValue
         property bool isInitialized: false
         property bool _loading: false
 
+        width: parent ? parent.width : 0
+        spacing: Theme.spacingS
+
         function loadValue() {
-            if (!root.pluginService)
+            if (!settingsRoot || !settingsRoot.pluginService)
                 return;
-            const loaded = String(root.loadValue(settingKey, defaultValue));
+            const loaded = String(settingsRoot.loadValue(settingKey, defaultValue));
             if (textField.activeFocus && isInitialized)
                 return;
             _loading = true;
@@ -367,18 +369,18 @@ PluginSettings {
             if (textField && textField.text !== value)
                 textField.text = value;
             if (!_loading && isInitialized)
-                root.saveValue(settingKey, value);
+                settingsRoot.saveValue(settingKey, value);
         }
 
         StyledText {
-            text: excludedSitesSetting.label
+            text: settingRoot.label
             font.pixelSize: Theme.fontSizeLarge
             font.weight: Theme.fontWeightMedium
             color: Theme.surfaceText
         }
 
         StyledText {
-            text: excludedSitesSetting.description
+            text: settingRoot.description
             font.pixelSize: Theme.fontSizeSmall
             color: Theme.surfaceVariantText
             width: parent.width
@@ -389,12 +391,34 @@ PluginSettings {
             id: textField
             width: parent.width
             font.pixelSize: Theme.fontSizeLarge
-            placeholderText: excludedSitesSetting.placeholder
-            onEditingFinished: excludedSitesSetting.commit()
+            placeholderText: settingRoot.placeholder
+            onEditingFinished: settingRoot.commit()
             onActiveFocusChanged: {
                 if (!activeFocus)
-                    excludedSitesSetting.commit();
+                    settingRoot.commit();
             }
         }
+    }
+
+    ExcludedSetting {
+        id: excludedSitesSetting
+        settingsRoot: root
+        settingKey: "excludedSites"
+        label: "Excluded Sites"
+        description: "Comma-separated sites or keywords to ignore from MPRIS metadata (title, URL, artist, or album). Default: reddit, redd.it"
+        placeholder: "reddit, redd.it, youtube, twitch.tv"
+        defaultValue: "reddit, redd.it"
+        enabled: showMediaControlsToggle.value
+    }
+
+    ExcludedSetting {
+        id: excludedAppsSetting
+        settingsRoot: root
+        settingKey: "excludedApps"
+        label: "Excluded Apps"
+        description: "Comma-separated player identities, desktop entries, or D-Bus names to ignore (for example discord, spotify). Default: discord"
+        placeholder: "discord, spotify"
+        defaultValue: "discord"
+        enabled: showMediaControlsToggle.value
     }
 }

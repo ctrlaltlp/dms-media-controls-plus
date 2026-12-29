@@ -44,6 +44,8 @@ PluginComponent {
     property bool showMediaControls: boolSetting(pluginData.showMediaControls, true)
     readonly property string excludedSitesRaw: pluginData.excludedSites ?? "reddit, redd.it"
     readonly property var excludedSiteTerms: excludedSitesRaw.split(/[,\n]/).map(s => s.trim().toLowerCase()).filter(s => s.length > 0)
+    readonly property string excludedAppsRaw: pluginData.excludedApps ?? "discord"
+    readonly property var excludedAppTerms: excludedAppsRaw.split(/[,\n]/).map(s => s.trim().toLowerCase()).filter(s => s.length > 0)
     property bool middleClickMuteEnabled: (overlayEnabled || widgetOnlyVolumeScrollEnabled) && pluginData.middleClickMute !== false
     property bool scrollVolumeSoundFeedbackEnabled: pluginData.scrollVolumeSoundFeedback === true
     property bool textSeekbarEnabled: showMediaControls && pluginData.textSeekbarEnabled === true
@@ -298,17 +300,21 @@ PluginComponent {
     }
 
     function isExcludedPlayer(player) {
-        if (!showMediaControls || !player || excludedSiteTerms.length === 0)
+        if (!showMediaControls || !player)
             return false
         const metadata = player.metadata || ({})
         const url = (metadata["xesam:url"] || player.trackUrl || player.url || "").toString().toLowerCase()
         const title = (player.trackTitle || metadata["xesam:title"] || "").toString().toLowerCase()
         const artist = (player.trackArtist || metadata["xesam:artist"] || "").toString().toLowerCase()
         const album = (player.trackAlbum || metadata["xesam:album"] || "").toString().toLowerCase()
+        const contentHaystack = [url, title, artist, album].join(" ")
+        if (excludedSiteTerms.some(term => contentHaystack.includes(term)))
+            return true
         const identity = (player.identity || "").toString().toLowerCase()
         const desktopEntry = (player.desktopEntry || "").toString().toLowerCase()
-        const haystack = [url, title, artist, album, identity, desktopEntry].join(" ")
-        return excludedSiteTerms.some(term => haystack.includes(term))
+        const dbusName = (player.dbusName || "").toString().toLowerCase()
+        const appHaystack = [identity, desktopEntry, dbusName].join(" ")
+        return excludedAppTerms.some(term => appHaystack.includes(term))
     }
 
     function availablePlayers() {

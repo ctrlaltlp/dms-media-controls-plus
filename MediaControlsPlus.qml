@@ -42,7 +42,8 @@ PluginComponent {
     property bool hideWhenNoMusic: true
     property bool showOsdAtLimits: pluginData.showOsdAtLimits !== false
     property bool showMediaControls: boolSetting(pluginData.showMediaControls, true)
-    property bool excludeReddit: showMediaControls && boolSetting(pluginData.excludeReddit, true)
+    readonly property string excludedSitesRaw: pluginData.excludedSites ?? "reddit, redd.it"
+    readonly property var excludedSiteTerms: excludedSitesRaw.split(/[,\n]/).map(s => s.trim().toLowerCase()).filter(s => s.length > 0)
     property bool middleClickMuteEnabled: (overlayEnabled || widgetOnlyVolumeScrollEnabled) && pluginData.middleClickMute !== false
     property bool scrollVolumeSoundFeedbackEnabled: pluginData.scrollVolumeSoundFeedback === true
     property bool textSeekbarEnabled: showMediaControls && pluginData.textSeekbarEnabled === true
@@ -296,21 +297,23 @@ PluginComponent {
         Quickshell.execDetached(["/usr/bin/playerctl"].concat(args))
     }
 
-    function isRedditPlayer(player) {
-        if (!excludeReddit || !player)
+    function isExcludedPlayer(player) {
+        if (!showMediaControls || !player || excludedSiteTerms.length === 0)
             return false
         const metadata = player.metadata || ({})
         const url = (metadata["xesam:url"] || player.trackUrl || player.url || "").toString().toLowerCase()
         const title = (player.trackTitle || metadata["xesam:title"] || "").toString().toLowerCase()
         const artist = (player.trackArtist || metadata["xesam:artist"] || "").toString().toLowerCase()
         const album = (player.trackAlbum || metadata["xesam:album"] || "").toString().toLowerCase()
-        return url.includes("reddit.com") || url.includes("redd.it")
-            || title.includes("reddit") || artist.includes("reddit") || album.includes("reddit")
+        const identity = (player.identity || "").toString().toLowerCase()
+        const desktopEntry = (player.desktopEntry || "").toString().toLowerCase()
+        const haystack = [url, title, artist, album, identity, desktopEntry].join(" ")
+        return excludedSiteTerms.some(term => haystack.includes(term))
     }
 
     function availablePlayers() {
         const players = MprisController.availablePlayers || []
-        return excludeReddit ? players.filter(p => !isRedditPlayer(p)) : players
+        return players.filter(p => !isExcludedPlayer(p))
     }
 
     function activePlayer() {

@@ -16,7 +16,7 @@ with the actions you have enabled. E.g. enabling volume scroll routes mouse whee
 - Scroll Step (configurable): volume change per wheel notch
 - Middle Click Mute (optional): middle-click the bar to mute audio (requires Full Bar Overlay enabled)
 - Show Media Controls (optional): disable to run as volume overlay only
-- Exclude Reddit (enabled by default): ignore MPRIS players whose title or URL is from Reddit (e.g. Firefox playing Reddit media)
+- Excluded Sites (comma-separated, default: `reddit, redd.it`): ignore MPRIS players whose title, URL, artist, album, or player identity matches any keyword (e.g. set `reddit, youtube, twitch.tv`)
 - Full media controls widget with track info and playback controls
 - Right Click Opens Media Tab (optional): opens media-only popout content (without tabs).
 - Click Widget Opens Player (enabled by default): left-click on the widget area outside the playback controls opens/raises the current media player (mutually exclusive with Widget Seekbar).

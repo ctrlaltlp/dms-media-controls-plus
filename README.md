@@ -21,7 +21,7 @@ with the actions you have enabled. E.g. enabling volume scroll routes mouse whee
 - Full media controls widget with track info and playback controls
 - Right Click Opens Media Tab (optional): opens media-only popout content (without tabs).
 - Click Widget Opens Player (disabled by default): left-click on the widget area outside the playback controls opens/raises the current media player (mutually exclusive with Widget Seekbar).
-- Visualizer click: left-clicking the visualizer on the widget, or the album art visualizer in the right-click media popout, opens/raises the current media player.
+- Visualizer click: left-clicking the visualizer on the widget, or the album art visualizer in the right-click media popout, opens/raises the current media player. KDE Connect remote players show a toast because they cannot be opened locally.
 - Seekbar Visual Feedback (optional): shows seekbar progress under the title area
 - Defaults: Widget Seekbar and Click Widget Opens Player are disabled
 - Widget Seekbar (optional): click or drag under title area to seek (mutually exclusive with Click Widget Opens Player)

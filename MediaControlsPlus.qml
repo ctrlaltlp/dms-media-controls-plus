@@ -394,10 +394,26 @@ PluginComponent {
         }
     }
 
+    function isKdeConnectPlayer(player) {
+        if (!player)
+            return false
+        const dbusName = (player.dbusName || "").toString().toLowerCase()
+        const desktopEntry = (player.desktopEntry || "").toString().toLowerCase()
+        const identity = (player.identity || "").toString().toLowerCase()
+        return dbusName.includes("kdeconnect")
+            || desktopEntry.includes("kdeconnect")
+            || identity.includes("kde connect")
+    }
+
     function openCurrentPlayer() {
         const player = activePlayer()
         if (!player)
             return
+
+        if (isKdeConnectPlayer(player)) {
+            ToastService.showWarning("Cannot open remote media player", "This player is controlled through KDE Connect on another device.")
+            return
+        }
 
         const desktopEntry = (player.desktopEntry || "").toString().trim().replace(/\.desktop$/i, "")
         const identity = (player.identity || "").toString().trim()
@@ -419,15 +435,32 @@ PluginComponent {
                 return
             candidates.push(v)
         }
+        const ignoredTokens = ["org", "com", "net", "io", "app", "application", "desktop", "media", "player", "mozilla", "kde", "gnome", "linux"]
         add(desktopEntry)
         add(identity)
         add(identity.replace(/\s+/g, ""))
         const parts = (identity + " " + desktopEntry).toLowerCase().split(/[^a-z0-9]+/)
         for (let i = 0; i < parts.length; i++) {
-            if (parts[i].length >= 3 && !["media", "player", "desktop", "mozilla"].includes(parts[i]))
+            if (parts[i].length >= 3 && !ignoredTokens.includes(parts[i]))
                 add(parts[i])
         }
         return candidates
+    }
+
+    function _clientMatchesCandidates(client, candidates) {
+        const values = [client.class, client.initialClass]
+            .map(v => (v || "").toString().trim().toLowerCase())
+            .filter(v => v.length > 0)
+        for (let i = 0; i < values.length; i++) {
+            const value = values[i]
+            const tokens = value.split(/[^a-z0-9]+/).filter(t => t.length > 0)
+            for (let j = 0; j < candidates.length; j++) {
+                const candidate = candidates[j]
+                if (value === candidate || tokens.includes(candidate))
+                    return true
+            }
+        }
+        return false
     }
 
     function _findPlayerClient(clients, request) {
@@ -435,14 +468,8 @@ PluginComponent {
             return null
         const candidates = _playerClientCandidates(request.desktopEntry, request.identity)
         for (let i = 0; i < clients.length; i++) {
-            const client = clients[i]
-            const cls = (client.class || "").toString().toLowerCase()
-            const initialClass = (client.initialClass || "").toString().toLowerCase()
-            for (let j = 0; j < candidates.length; j++) {
-                const candidate = candidates[j]
-                if (cls === candidate || initialClass === candidate || cls.includes(candidate) || initialClass.includes(candidate))
-                    return client
-            }
+            if (_clientMatchesCandidates(clients[i], candidates))
+                return clients[i]
         }
         return null
     }
